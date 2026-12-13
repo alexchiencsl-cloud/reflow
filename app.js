@@ -385,9 +385,8 @@ function push(dt){
  }
  const segment=Math.hypot(nx-g.x,ny-g.y);
  g.x=nx;g.y=ny;g.s=wall.mainS;g.wallPush=0;g.outside=Math.max(0,g.outside-dt*12);
- const prev=g.trace[g.trace.length-2],tail=g.trace[g.trace.length-1];
- if(!prev||Math.hypot(g.x-prev.x,g.y-prev.y)>=4)g.trace.push({x:g.x,y:g.y,s:g.s});
- else{tail.x=g.x;tail.y=g.y;tail.s=g.s;}
+ const lastPt=g.trace[g.trace.length-1];
+ if(!lastPt||Math.hypot(g.x-lastPt.x,g.y-lastPt.y)>=3)g.trace.push({x:g.x,y:g.y,s:g.s});
  g.traceDistance+=segment;
  const gate=Math.floor(g.s/300);
  if(gate>g.cleanGate){
