@@ -188,6 +188,9 @@
 .levels button[aria-disabled="true"] { opacity: .6; cursor: not-allowed; }
 .levels button[aria-disabled="true"]:hover { filter: none; }
 .case-disclaimer, .cover-copy .smallprint, #reviveNote, #checkpointNote { font-size: max(11px, .7rem); }
+.studio-footer { font-size: max(11px, .7rem); color: #9db6c2; margin-top: 10px; line-height: 1.5; }
+.studio-footer a, .ad-link { color: var(--mint); text-decoration: underline; text-underline-offset: 3px; }
+.studio-footer a:focus-visible, .ad-link:focus-visible { outline: 3px solid var(--mint); outline-offset: 3px; border-radius: 4px; }
 #back.tension-warn, #action.tension-warn { border-color: #ffd480; box-shadow: 0 0 18px #ffd48066; }
 #back.tension-danger, #action.tension-danger { border-color: #ff6b78; box-shadow: 0 0 22px #ff6b7899; animation: tensionShake .14s infinite alternate; }
 @keyframes tensionShake { from { transform: translateX(-1.5px); } to { transform: translateX(1.5px); } }

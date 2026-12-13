@@ -274,7 +274,7 @@ function clearInput(){
  ui.knob.style.transform='';
 }
 function closePanels(){for(const d of document.querySelectorAll('dialog'))if(d.open)d.close();paused=computePaused();}
-function openPanel(id){clearInput();if(!$(id).open)$(id).showModal();paused=computePaused();ensureLoop();}
+function openPanel(id){clearInput();if(!$(id).open)$(id).showModal();paused=computePaused();syncBgm(0);ensureLoop();}
 function notify(text,warn=false,{announce=false}={}){
  noticeText=text;setClass(ui.hint,'warning',warn);
  toastUntil=visualTime+2;
@@ -544,8 +544,8 @@ function showResult(){
  reviveRemaining=!won&&!g.reviveUsed?10:0;
  $('reviveOffer').hidden=won||g.reviveUsed;
  $('reviveOffer').disabled=reviveRemaining===0;
- $('reviveNote').textContent=!won&&!g.reviveUsed?'每關可接關一次。廣告目前為展示流程，尚未串接投放平台。':'';
- $('reviveOffer').textContent='看展示廣告接關 · 10';
+ $('reviveNote').textContent=!won&&!g.reviveUsed?'每關可看廣告接關一次，點擊後將開新分頁前往贊助頁面並倒數 8 秒。':'';
+ $('reviveOffer').textContent='看廣告接關 · 10';
  openPanel('resultPanel');drawOutcomeECG();
 }
 function refreshHud(){
@@ -1032,13 +1032,64 @@ function openMap(){
  drawRouteOverview(painter,g.level,g.branches,{x:g.x,y:g.y},800,500);
 }
 
-// The soundtrack and effects are synthesized locally after a user gesture.
+const AD_URL='https://uplcm.com/4/12128613';
+const BGM_SRC={
+ menu:'./assets/audio/menu.mp3',
+ play:'./assets/audio/play.mp3',
+ urgent:'./assets/audio/urgent.mp3',
+ victory:'./assets/audio/victory.mp3'
+};
+const bgmTracks={};
+let bgmUnlocked=false,bgmCurrent=null,adEndAt=0;
+function getBgmTrack(key){
+ if(bgmTracks[key])return bgmTracks[key];
+ const el=new Audio(BGM_SRC[key]);
+ el.loop=true;el.preload='none';el.volume=0;
+ bgmTracks[key]=el;
+ return el;
+}
+function desiredBgm(){
+ if(!musicOn||document.hidden||!landscape||$('adPanel').open||$('pausePanel').open)return null;
+ if($('endingPanel').open||(g&&g.phase==='won'))return 'victory';
+ if(!g||g.phase==='failed')return 'menu';
+ if(g.phase==='playing'){
+  if(g.task==='withdraw')return 'play';
+  if(g.remaining<=15||g.damage>=55||g.level.chapter>=2)return 'urgent';
+  return 'play';
+ }
+ return 'menu';
+}
+function syncBgm(dt=0){
+ if(!bgmUnlocked)return;
+ const target=desiredBgm();
+ const targetVol=clamp(volume*.55,0,1);
+ if(target&&target!==bgmCurrent){
+  const next=getBgmTrack(target);
+  if(next.paused)next.play().catch(()=>{});
+  bgmCurrent=target;
+ }else if(!target){
+  bgmCurrent=null;
+ }
+ for(const [key,el] of Object.entries(bgmTracks)){
+  const want=key===target?targetVol:0;
+  if(dt>0){
+   const step=dt*1.2;
+   el.volume=want>el.volume?Math.min(want,el.volume+step):Math.max(want,el.volume-step);
+  }else{
+   el.volume=want;
+  }
+  if(want>0&&el.paused)el.play().catch(()=>{});
+  if(want===0&&el.volume<=.005&&!el.paused){el.pause();el.volume=0;}
+ }
+}
+// The effects are synthesized locally and BGM streams lazily after a user gesture.
 function ensureAudio(){
- const Audio=window.AudioContext||window.webkitAudioContext;
- if(!Audio){$('audioStatus').textContent='此瀏覽器無法播放音訊，可繼續靜音遊玩。';return;}
+ bgmUnlocked=true;syncBgm(0);
+ const AudioCtx=window.AudioContext||window.webkitAudioContext;
+ if(!AudioCtx){$('audioStatus').textContent='此瀏覽器無法播放音效，可繼續遊玩。';return;}
  if(!audio){
   try{
-   const ac=new Audio(),master=ac.createGain(),music=ac.createGain(),fx=ac.createGain();
+   const ac=new AudioCtx(),master=ac.createGain(),music=ac.createGain(),fx=ac.createGain();
    master.gain.value=volume;master.connect(ac.destination);music.connect(master);fx.connect(master);
    const buffer=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);
    const values=buffer.getChannelData(0);
@@ -1075,12 +1126,13 @@ function sound(kind){
  if(kind==='chip')audio.chip=visualTime;
  (patterns[kind]||[]).forEach(([f,d,v],i)=>tone(f,d,v,audio.fx,'sine',i*.10));
 }
-function updateAudio(){
+function updateAudio(dt=0){
+ syncBgm(dt);
  if(!audio)return;
  const quiet=isPaused()||!g;
  const t=audio.ac.currentTime;
  audio.master.gain.setTargetAtTime(quiet?0:volume,t,.04);
- audio.music.gain.setTargetAtTime(musicOn?.23:0,t,.05);
+ audio.music.gain.setTargetAtTime(0,t,.05);
  audio.fx.gain.setTargetAtTime(fxOn?.65:0,t,.04);
  audio.suction.gain.setTargetAtTime(!quiet&&g?.phase==='playing'&&input.advance&&absorbable(activeClot())?.85:0,t,.035);
  if(quiet){
@@ -1092,13 +1144,6 @@ function updateAudio(){
  if(audio.suspendTimer){clearTimeout(audio.suspendTimer);audio.suspendTimer=0;}
  if(audio.ac.state==='suspended')audio.ac.resume().catch(()=>{});
  if(audio.ac.state!=='running')return;
- if(musicOn&&visualTime>audio.note){
-  const sequence=[146.83,220,293.66,349.23,164.81,220,261.63,329.63,130.81,196,261.63,329.63,174.61,220,293.66,349.23];
-  const f=sequence[audio.step%sequence.length];
-  tone(f,1.3,.16,audio.music,'triangle');
-  if(audio.step%4===0)tone(f/2,1.9,.20,audio.music);
-  audio.step++;audio.note=visualTime+.44;
- }
  if(fxOn&&g.phase==='playing'&&visualTime>audio.beat){
   const urgent=g.damage>45||g.remaining<15;
   const calm=g.task==='withdraw'&&!urgent;
@@ -1166,11 +1211,11 @@ window.addEventListener('keydown',event=>{
 });
 window.addEventListener('keyup',event=>{const key=keys[event.key]||keys[event.key.toLowerCase()];if(key)input[key]=false;});
 window.addEventListener('blur',clearInput);
-document.addEventListener('visibilitychange',()=>{clearInput();paused=computePaused();if(!paused){sceneDirty=true;ensureLoop();}});
+document.addEventListener('visibilitychange',()=>{clearInput();paused=computePaused();syncBgm(0);if($('adPanel').open&&adEndAt>0){updatePanelTimers(0);}if(!paused){sceneDirty=true;ensureLoop();}});
 window.addEventListener('resize',()=>{if(resizeQueued)return;resizeQueued=true;requestAnimationFrame(()=>{resizeQueued=false;resize();});});
 window.addEventListener('pageshow',e=>{if(e.persisted){paused=computePaused();sceneDirty=true;ensureLoop();if(g&&!paused)ensureAudio();}});
 document.addEventListener('contextmenu',event=>{if(event.target.closest('#controls'))event.preventDefault();});
-document.addEventListener('pointerdown',()=>{if(audio?.ac.state==='suspended')audio.ac.resume().catch(()=>{});});
+document.addEventListener('pointerdown',()=>{bgmUnlocked=true;syncBgm(0);if(audio?.ac.state==='suspended')audio.ac.resume().catch(()=>{});});
 function nextPlayableIndex(){return Math.min(unlocked,best.findIndex(n=>n===0)<0?0:best.findIndex(n=>n===0));}
 $('start').onclick=()=>{const idx=nextPlayableIndex();if(best.every(n=>n===0))startTutorial(idx);else showBrief(idx);};
 $('coverTutorial').onclick=()=>startTutorial(nextPlayableIndex());
@@ -1189,9 +1234,9 @@ $('soundButton').onclick=()=>{
  openPanel('settings');
 };
 $('settingsClose').onclick=()=>{$('settings').close();clearInput();};
-$('musicToggle').onclick=()=>{ensureAudio();musicOn=!musicOn;$('musicToggle').textContent='音樂 '+(musicOn?'開':'關');$('musicToggle').setAttribute('aria-pressed',String(musicOn));};
+$('musicToggle').onclick=()=>{musicOn=!musicOn;$('musicToggle').textContent='音樂 '+(musicOn?'開':'關');$('musicToggle').setAttribute('aria-pressed',String(musicOn));ensureAudio();syncBgm(0);};
 $('fxToggle').onclick=()=>{ensureAudio();fxOn=!fxOn;$('fxToggle').textContent='音效 '+(fxOn?'開':'關');$('fxToggle').setAttribute('aria-pressed',String(fxOn));};
-$('volume').oninput=()=>{volume=Number($('volume').value)/100;};
+$('volume').oninput=()=>{volume=Number($('volume').value)/100;syncBgm(0);};
 function syncRelaxedUI(){
  $('relaxedToggle').textContent='故事模式 '+(relaxedMode?'開':'關');
  $('relaxedToggle').setAttribute('aria-pressed',String(relaxedMode));
@@ -1337,7 +1382,7 @@ const tutorialPages=[
  {
   title:'倒數、道具與救援風險',
   html:'<div class="tutorial-items"><span>護盾 5 秒</span><span>強吸 6 秒</span><span>加時 12 秒</span></div>',
-  copy:'倒數包含回撤時間。定位圈內沿血管方向擺正，按住即可展開支架。回撤受阻時先放開，持續硬拉會受傷。道具可幫你穿越難關，路上也有補給。失敗後有 10 秒選擇展示廣告接關，每關限一次。'
+  copy:'倒數包含回撤時間。定位圈內沿血管方向擺正，按住即可展開支架。回撤受阻時先放開，持續硬拉會受傷。道具可幫你穿越難關，路上也有補給。失敗後有 10 秒可看廣告接關，每關限一次。'
  }
 ];
 function startTutorial(index){
@@ -1373,24 +1418,25 @@ function showBrief(index){
  const preview=$('routePreview').getContext('2d');preview.clearRect(0,0,800,210);drawRouteOverview(preview,level,buildBranches(level),null,800,210);
 }
 function updatePanelTimers(dt){
+ if($('adPanel').open&&adEndAt>0){
+  adRemaining=Math.max(0,(adEndAt-Date.now())/1000);
+  $('adCountdown').textContent=adRemaining>0?'倒數 '+Math.ceil(adRemaining)+' 秒':'已完成，可以領取接關！';
+  $('adClaim').disabled=adRemaining>0;
+  $('adClaim').textContent=adRemaining>0?'完成後可接關':'領取接關';
+ }
  if(!landscape||document.hidden)return;
  if($('resultPanel').open&&g?.phase==='failed'&&!g.reviveUsed&&reviveRemaining>0){
   reviveRemaining=Math.max(0,reviveRemaining-dt);
-  $('reviveOffer').textContent=reviveRemaining>0?'看展示廣告接關 · '+Math.ceil(reviveRemaining):'接關時間已結束';
+  $('reviveOffer').textContent=reviveRemaining>0?'看廣告接關 · '+Math.ceil(reviveRemaining):'接關時間已結束';
   $('reviveOffer').disabled=reviveRemaining===0;
- }
- if($('adPanel').open&&adRemaining>0){
-  adRemaining=Math.max(0,adRemaining-dt);
-  $('adCountdown').textContent=adRemaining>0?'展示倒數 '+Math.ceil(adRemaining)+' 秒':'展示已完成，可以領取接關。';
-  $('adClaim').disabled=adRemaining>0;
-  $('adClaim').textContent=adRemaining>0?'完成後可接關':'領取接關';
  }
 }
 function startAdDemo(){
  if(!g||g.phase!=='failed'||g.reviveUsed||reviveRemaining<=0)return;
- adRemaining=8;
+ window.open(AD_URL,'_blank','noopener,noreferrer');
+ adRemaining=8;adEndAt=Date.now()+8000;
  $('adClaim').disabled=true;$('adClaim').textContent='完成後可接關';
- $('adCountdown').textContent='展示倒數 8 秒';
+ $('adCountdown').textContent='倒數 8 秒';
  closePanels();openPanel('adPanel');
 }
 function revive(){
@@ -1496,7 +1542,7 @@ $('briefLaunch').onclick=()=>launch(pendingLevel);
 $('briefBack').onclick=showLevels;
 $('reviveOffer').onclick=startAdDemo;
 $('adClaim').onclick=revive;
-$('adCancel').onclick=()=>{adRemaining=0;reviveRemaining=0;$('adPanel').close();$('reviveOffer').disabled=true;$('reviveOffer').textContent='已取消接關';openPanel('resultPanel');};
+$('adCancel').onclick=()=>{adRemaining=0;adEndAt=0;reviveRemaining=0;$('adPanel').close();$('reviveOffer').disabled=true;$('reviveOffer').textContent='已取消接關';openPanel('resultPanel');};
 $('resultHome').onclick=showCover;
 $('coverShare').onclick=()=>createShareCard('menu');
 $('resultShare').onclick=()=>createShareCard('resultPanel');
@@ -1531,7 +1577,7 @@ function frame(now){
  if(!paused)visualTime+=dt;
  update(dt);updatePanelTimers(dt);
  if(!paused||sceneDirty){render();refreshHud();sceneDirty=false;}
- updateAudio();
+ updateAudio(dt);
  if($('resultPanel').open)drawOutcomeECG();
  if(shouldRunLoop())rafId=requestAnimationFrame(frame);
 }

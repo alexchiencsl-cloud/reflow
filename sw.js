@@ -1,12 +1,13 @@
-const VERSION = 'reflow-v7.2.2';
+const VERSION = 'reflow-v7.3.0';
 const SHELL = [
   './',
   './index.html',
-  './app.css?v=7.2.2',
-  './app.js?v=7.2.2',
+  './app.css?v=7.3.0',
+  './app.js?v=7.3.0',
   './manifest.webmanifest',
   './assets/cover-960.avif',
   './assets/cover-960.webp',
+  './icons/favicon-64.png',
   './icons/192.png',
 ];
 
@@ -26,7 +27,7 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   const req = event.request;
-  if (req.method !== 'GET') return;
+  if (req.method !== 'GET' || req.headers.has('range')) return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
 
@@ -36,7 +37,7 @@ self.addEventListener('fetch', event => {
     event.respondWith(
       fetch(req)
         .then(res => {
-          if (res.ok) {
+          if (res.status === 200) {
             const copy = res.clone();
             const cacheKey = req.mode === 'navigate' ? './index.html' : req;
             caches.open(VERSION).then(cache => cache.put(cacheKey, copy));
@@ -48,12 +49,12 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Static images & icons: Cache-First
+  // Static images, icons, full-response media: Cache-First
   event.respondWith(
     caches.match(req).then(hit => {
       if (hit) return hit;
       return fetch(req).then(res => {
-        if (res.ok) {
+        if (res.status === 200) {
           const copy = res.clone();
           caches.open(VERSION).then(cache => cache.put(req, copy));
         }

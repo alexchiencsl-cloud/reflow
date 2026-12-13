@@ -2,14 +2,27 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; media-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111c25">
 <meta name="description" content="再灌流・心脈救援。橫向雙拇指闖關，挑戰24次心脈救援，取得稱號並分享戰績。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://alexchiencsl-cloud.github.io/reflow/">
+<meta property="og:site_name" content="再灌流 REFlow">
+<meta property="og:title" content="再灌流 REFlow｜每一秒，都為心跳而戰">
+<meta property="og:description" content="24 位病人，24 次救援。橫向雙拇指血流判讀闖關遊戲，讓消失的血流重新奔跑。">
+<meta property="og:image" content="https://alexchiencsl-cloud.github.io/reflow/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="再灌流 REFlow｜每一秒，都為心跳而戰">
+<meta name="twitter:description" content="24 位病人，24 次救援。橫向雙拇指血流判讀闖關遊戲。">
+<meta name="twitter:image" content="https://alexchiencsl-cloud.github.io/reflow/assets/og-image.jpg">
 <title>再灌流 REFlow V7｜血流判讀與病人救援</title>
+<link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon-64.png">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/192.png">
-<link rel="stylesheet" href="./app.css?v=7.2.2">
+<link rel="stylesheet" href="./app.css?v=7.3.0">
 </head>
 <body>
 <div id="app">
@@ -47,12 +60,13 @@
   <div id="coverRecord"></div>
   <div class="cover-actions"><button id="start" class="primary" type="button" autofocus>開始救援</button><button id="levelSelect" type="button">選擇關卡</button><button id="coverTutorial" type="button">玩法教學</button><button id="coverShare" type="button">我的稱號</button></div>
   <div class="smallprint">虛構病例與遊戲化剖面・橫向雙拇指操作</div>
+  <footer class="studio-footer">© 2026 數據視覺化工作室 All Rights Reserved.　技術支援與授權聯繫 <a href="mailto:readyfly321go@gmail.com">readyfly321go@gmail.com</a></footer>
  </div>
 </dialog>
 <dialog id="levelPanel" aria-labelledby="levelPanelTitle"><div class="dialog-inner"><div class="eyebrow">RESCUE MISSIONS</div><h2 id="levelPanelTitle">24 次心脈救援</h2><p id="chapterSummary">四章遞進挑戰，過關後解鎖下一關。</p><div class="levels" id="levels"></div><div class="menu-actions"><button id="levelsBack" type="button" autofocus>返回</button></div></div></dialog>
 <dialog id="pausePanel" aria-labelledby="pauseTitle"><div class="dialog-inner"><div class="eyebrow">TAKE A BREATH</div><h2 id="pauseTitle">救援已暫停</h2><p>操作、倒數與聲音都已暫停。</p><div class="menu-actions"><button id="resume" class="primary" type="button" autofocus>繼續救援</button><button id="restart" type="button">重玩本關</button></div><p class="smallprint">鍵盤 W/S 或上下鍵調方向，空白鍵推進／抽吸，A 或左鍵回撤，E 掃描，Q 護盾、R 強吸、T 加時，Esc 暫停。</p></div></dialog>
-<dialog id="settings" aria-labelledby="settingsTitle"><div class="dialog-inner"><h2 id="settingsTitle">聲音與模式設定</h2><div class="setting-row"><span>背景音樂</span><button id="musicToggle" aria-pressed="true" type="button">音樂 開</button></div><div class="setting-row"><span>操作與警報</span><button id="fxToggle" aria-pressed="true" type="button">音效 開</button></div><div class="setting-row"><label for="volume">總音量</label><input id="volume" type="range" min="0" max="100" value="45"></div><div class="setting-row"><span>寬鬆計時（時間 ×1.5，最高兩星）</span><button id="relaxedToggle" aria-pressed="false" type="button">故事模式 關</button></div><p id="audioStatus" role="status"></p><div class="menu-actions"><button id="settingsClose" class="primary" type="button" autofocus>返回救援</button></div></div></dialog>
-<dialog id="resultPanel" aria-labelledby="resultTitle"><div class="outcome-scene"><img id="outcomeImage" width="960" height="540" alt=""><div class="outcome-shade"></div><p id="outcomeCaption"></p></div><div class="dialog-inner"><div class="eyebrow" id="resultKicker"></div><p id="outcomePatient"></p><h2 id="resultTitle"></h2><blockquote id="outcomeQuote"></blockquote><canvas id="outcomeECG" width="280" height="34" role="img" aria-label="劇情心電圖"></canvas><div id="resultStars"></div><p id="resultReason"></p><div class="result-stats"><div><small>救援得分</small><b id="resultScore"></b></div><div><small>血管損傷</small><b id="resultDamage"></b></div><div><small>最大連段</small><b id="resultCombo"></b></div></div><div id="resultButtons"><button id="retry" type="button">重玩本關</button><button id="checkpoint" type="button">病灶前重試</button><button id="next" class="primary" type="button">下一關</button></div><div class="result-extra"><button id="reviveOffer" class="primary" type="button">看展示廣告接關 · 10</button><button id="resultShare" type="button">分享稱號</button><button id="resultHome" type="button">返回封面</button></div><p id="reviveNote" class="smallprint"></p><p id="checkpointNote" class="smallprint"></p></div></dialog>
+<dialog id="settings" aria-labelledby="settingsTitle"><div class="dialog-inner"><h2 id="settingsTitle">聲音與模式設定</h2><div class="setting-row"><span>背景音樂</span><button id="musicToggle" aria-pressed="true" type="button">音樂 開</button></div><div class="setting-row"><span>操作與警報</span><button id="fxToggle" aria-pressed="true" type="button">音效 開</button></div><div class="setting-row"><label for="volume">總音量</label><input id="volume" type="range" min="0" max="100" value="45"></div><div class="setting-row"><span>寬鬆計時（時間 ×1.5，最高兩星）</span><button id="relaxedToggle" aria-pressed="false" type="button">故事模式 關</button></div><p id="audioStatus" role="status"></p><div class="menu-actions"><button id="settingsClose" class="primary" type="button" autofocus>返回救援</button></div><p class="studio-footer">© 2026 數據視覺化工作室 All Rights Reserved.　技術支援與授權聯繫 <a href="mailto:readyfly321go@gmail.com">readyfly321go@gmail.com</a></p></div></dialog>
+<dialog id="resultPanel" aria-labelledby="resultTitle"><div class="outcome-scene"><img id="outcomeImage" width="960" height="540" alt=""><div class="outcome-shade"></div><p id="outcomeCaption"></p></div><div class="dialog-inner"><div class="eyebrow" id="resultKicker"></div><p id="outcomePatient"></p><h2 id="resultTitle"></h2><blockquote id="outcomeQuote"></blockquote><canvas id="outcomeECG" width="280" height="34" role="img" aria-label="劇情心電圖"></canvas><div id="resultStars"></div><p id="resultReason"></p><div class="result-stats"><div><small>救援得分</small><b id="resultScore"></b></div><div><small>血管損傷</small><b id="resultDamage"></b></div><div><small>最大連段</small><b id="resultCombo"></b></div></div><div id="resultButtons"><button id="retry" type="button">重玩本關</button><button id="checkpoint" type="button">病灶前重試</button><button id="next" class="primary" type="button">下一關</button></div><div class="result-extra"><button id="reviveOffer" class="primary" type="button">看廣告接關 · 10</button><button id="resultShare" type="button">分享稱號</button><button id="resultHome" type="button">返回封面</button></div><p id="reviveNote" class="smallprint"></p><p id="checkpointNote" class="smallprint"></p></div></dialog>
 
 <dialog id="tutorialPanel" aria-labelledby="tutorialTitle"><div class="dialog-inner"><div class="eyebrow" id="tutorialProgress">玩法教學 1 / 3</div><h2 id="tutorialTitle"></h2><div id="tutorialVisual" aria-hidden="true"></div><p id="tutorialCopy"></p><div class="menu-actions"><button id="tutorialBack" type="button">上一步</button><button id="tutorialNext" class="primary" type="button" autofocus>下一步</button></div></div></dialog>
 
@@ -65,8 +79,8 @@
  <div class="menu-actions"><button id="briefBack" type="button">返回關卡</button><button id="briefLaunch" class="primary" type="button" autofocus>開始治療</button></div>
  <div class="case-disclaimer">虛構病例與遊戲化救援，不對應真實病人的診療結果。</div>
 </div></dialog>
-<dialog id="adPanel" aria-labelledby="adTitle"><div class="dialog-inner"><div class="eyebrow">DEMO REWARDED AD</div><h2 id="adTitle">展示廣告 · 接關流程測試</h2><div class="ad-creative"><strong>下一次，把心跳救回來。</strong><span>REFLOW / HEART RESCUE</span></div><p>這是本機展示流程，目前尚未串接廣告供應商。</p><p id="adCountdown" role="status">展示倒數 8 秒</p><div class="menu-actions"><button id="adCancel" type="button" autofocus>取消，不接關</button><button id="adClaim" class="primary" type="button" disabled>完成後可接關</button></div></div></dialog>
-<dialog id="endingPanel" aria-labelledby="endingTitle"><div class="ending-art"></div><div class="dialog-inner"><div class="eyebrow">ALL 24 MISSIONS COMPLETE</div><h2 id="endingTitle">24 次救援，24 次心跳。</h2><div class="ending-emblem" aria-hidden="true">♥</div><div id="endingRank"></div><p id="endingPatient"></p><p>你穿越每一道彎，找回每一段血流。<br>這一刻，屬於堅持到最後的你。</p><div class="menu-actions"><button id="endingShare" class="primary" type="button" autofocus>分享傳奇戰績</button><button id="endingLevels" type="button">重返關卡</button><button id="endingHome" type="button">返回封面</button></div></div></dialog>
+<dialog id="adPanel" aria-labelledby="adTitle"><div class="dialog-inner"><div class="eyebrow">SPONSORED REVIVE</div><h2 id="adTitle">贊助廣告 · 接關中</h2><div class="ad-creative"><strong>下一次，把心跳救回來。</strong><span>REFLOW / HEART RESCUE</span></div><p>已為您在新分頁開啟贊助頁面，倒數完成後即可領取接關。<br><a id="adLink" class="ad-link" href="https://uplcm.com/4/12128613" target="_blank" rel="noopener noreferrer">若瀏覽器未自動開啟，請點此開啟贊助頁面</a></p><p id="adCountdown" role="status">倒數 8 秒</p><div class="menu-actions"><button id="adCancel" type="button" autofocus>取消，不接關</button><button id="adClaim" class="primary" type="button" disabled>完成後可接關</button></div></div></dialog>
+<dialog id="endingPanel" aria-labelledby="endingTitle"><div class="ending-art"></div><div class="dialog-inner"><div class="eyebrow">ALL 24 MISSIONS COMPLETE</div><h2 id="endingTitle">24 次救援，24 次心跳。</h2><div class="ending-emblem" aria-hidden="true">♥</div><div id="endingRank"></div><p id="endingPatient"></p><p>你穿越每一道彎，找回每一段血流。<br>這一刻，屬於堅持到最後的你。</p><div class="menu-actions"><button id="endingShare" class="primary" type="button" autofocus>分享傳奇戰績</button><button id="endingLevels" type="button">重返關卡</button><button id="endingHome" type="button">返回封面</button></div><p class="studio-footer">© 2026 數據視覺化工作室 All Rights Reserved.　技術支援與授權聯繫 <a href="mailto:readyfly321go@gmail.com">readyfly321go@gmail.com</a></p></div></dialog>
 <dialog id="sharePanel" aria-labelledby="shareTitle"><div class="dialog-inner"><div class="share-layout"><img id="sharePreview" width="1080" height="1350" alt="個人稱號與闖關戰績分享卡"><div><div class="eyebrow">YOUR RESCUE RECORD</div><h2 id="shareTitle"></h2><p id="shareSummary"></p><div class="share-actions"><button id="nativeShare" class="primary" type="button" autofocus>分享戰績圖</button><button id="downloadShare" type="button">儲存圖片</button><button id="copyShare" type="button">複製文案</button><button id="shareClose" type="button">返回</button></div><p id="shareStatus" role="status"></p></div></div></div></dialog>
 
 <dialog id="patientPanel" aria-labelledby="patientName"><div class="dialog-inner"><div class="eyebrow">PATIENT RECORD / FICTIONAL CASE</div><h2 id="patientName"></h2><p id="patientRole"></p><p id="patientStory"></p><p id="patientCondition"></p><p id="patientClue"></p><div class="menu-actions"><button id="patientClose" class="primary" type="button" autofocus>回到治療</button></div></div></dialog>
@@ -81,6 +95,6 @@
 <template id="tpl-tutorial-1"><div class="tutorial-push">抽吸</div><span>對準亮圈</span><div class="tutorial-clot"></div></template>
 <template id="tpl-tutorial-2"><div class="tutorial-items"><span>護盾 5 秒</span><span>強吸 6 秒</span><span>加時 12 秒</span></div></template>
 
-<script type="module" src="./app.js?v=7.2.2"></script>
+<script type="module" src="./app.js?v=7.3.0"></script>
 </body>
 </html>
