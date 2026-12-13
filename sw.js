@@ -1,9 +1,9 @@
-const VERSION = 'reflow-v7.3.0';
+const VERSION = 'reflow-v7.3.1';
 const SHELL = [
   './',
   './index.html',
-  './app.css?v=7.3.0',
-  './app.js?v=7.3.0',
+  './app.css?v=7.3.1',
+  './app.js?v=7.3.1',
   './manifest.webmanifest',
   './assets/cover-960.avif',
   './assets/cover-960.webp',

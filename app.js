@@ -111,7 +111,7 @@ function setText(el,v){const s=String(v);if(el.textContent!==s)el.textContent=s;
 function setProp(el,k,v){let m=domCache.get(el);if(!m)domCache.set(el,m={});if(m[k]!==v){m[k]=v;el[k]=v;}}
 function setClass(el,cls,on){const k='cls:'+cls;let m=domCache.get(el);if(!m)domCache.set(el,m={});if(m[k]!==on){m[k]=on;el.classList.toggle(cls,on);}}
 const input={advance:false,back:false,up:false,down:false};
-let g=null,width=1000,height=600,dpr=1,last=0,visualTime=0,uiTime=0,stickPointer=null,stickBox=null;
+let g=null,width=1000,height=600,dpr=1,safeL=0,safeR=0,last=0,visualTime=0,uiTime=0,stickPointer=null,stickBox=null;
 let paused=false,sceneDirty=true,rafId=0,lastSpoken=0,previewURL=null,resizeQueued=false;
 let lastMission='',lastHint='',lastAction='';
 let musicOn=true,fxOn=true,volume=.45,audio=null;
@@ -656,6 +656,9 @@ function resize(){
  canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
  ctx.setTransform(dpr,0,0,dpr,0,0);
  stickBox=null;
+ const cs=getComputedStyle(document.documentElement);
+ safeL=parseFloat(cs.getPropertyValue('--safe-l'))||0;
+ safeR=parseFloat(cs.getPropertyValue('--safe-r'))||0;
  const next=width>height;
  if(next!==landscape){landscape=next;clearInput();}
  paused=computePaused();sceneDirty=true;ensureLoop();
@@ -999,7 +1002,10 @@ function drawRouteOverview(painter,level,branches,tip,w,h){
  painter.restore();
 }
 function sceneViewport(){
- if(width<=1100&&width>height)return {x:116,y:60,w:Math.max(240,width-220),h:Math.max(145,height-102)};
+ if(width<=1100&&width>height){
+  const left=108+safeL,right=100+safeR,top=height<=430?44:50;
+  return {x:left,y:top,w:Math.max(200,width-left-right),h:Math.max(130,height-top-38)};
+ }
  return {x:0,y:65,w:width,h:height-230};
 }
 function drawOutcomeECG(){

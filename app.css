@@ -183,7 +183,8 @@
 #action #actionText{white-space:nowrap;line-height:1.2}#action #actionSub{display:none}
 }
 /* === Performance & Accessibility Enhancements === */
-#hud, #controls > * { contain: layout paint; }
+:root { --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px); --safe-b: env(safe-area-inset-bottom, 0px); }
+#hud { contain: layout paint; }
 .hud-stat b, #resultScore, #resultDamage, #resultCombo { font-variant-numeric: tabular-nums; }
 .levels button[aria-disabled="true"] { opacity: .6; cursor: not-allowed; }
 .levels button[aria-disabled="true"]:hover { filter: none; }
@@ -194,6 +195,35 @@
 #back.tension-warn, #action.tension-warn { border-color: #ffd480; box-shadow: 0 0 18px #ffd48066; }
 #back.tension-danger, #action.tension-danger { border-color: #ff6b78; box-shadow: 0 0 22px #ff6b7899; animation: tensionShake .14s infinite alternate; }
 @keyframes tensionShake { from { transform: translateX(-1.5px); } to { transform: translateX(1.5px); } }
+/* Mobile landscape safe-area & short-viewport layout fix (iPhone Dynamic Island + browser bar) */
+@media (orientation: landscape) and (max-width: 1100px) {
+  #app:before { width: calc(104px + var(--safe-l)); }
+  #app:after { width: calc(96px + var(--safe-r)); }
+  #centerControls { left: max(6px, var(--safe-l)); width: 92px; }
+  #steerArea { left: max(10px, var(--safe-l)); }
+  #context { right: max(8px, var(--safe-r)); width: 80px; }
+  #rightControls { right: max(10px, var(--safe-r)); }
+  #mission { left: calc(112px + var(--safe-l)); right: calc(104px + var(--safe-r)); }
+  #hint { left: calc(112px + var(--safe-l)); right: calc(104px + var(--safe-r)); }
+  #phaseMeter { left: calc(112px + var(--safe-l)); right: calc(104px + var(--safe-r)); }
+}
+@media (orientation: landscape) and (max-width: 1100px) and (max-height: 430px) {
+  #hud { height: 42px; }
+  #app:before, #app:after { top: 42px; }
+  #mission { top: 44px; }
+  #centerControls { top: 48px; }
+  #items { gap: 3px; }
+  #items button { min-height: 30px; padding: 3px 5px; grid-template-columns: 20px 1fr 16px; }
+  .item-icon svg { width: 18px; height: 18px; }
+  #steerArea { bottom: max(8px, var(--safe-b)); }
+  #stick { width: 74px; height: 74px; }
+  #knob { width: 28px; height: 28px; inset: calc(50% - 14px) auto auto calc(50% - 14px); }
+  #context { top: 48px; min-height: 34px; padding: 4px; }
+  #rightControls { bottom: max(8px, var(--safe-b)); gap: 5px; }
+  #action { width: 66px; height: 66px; font-size: 15px; }
+  #back { width: 66px; height: 34px; min-height: 34px; padding: 4px; font-size: 10px; }
+  #back svg { width: 16px; height: 16px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .heart-badge, #timer.urgent, .tutorial-stick::after, .tutorial-push, .tutorial-clot, #back.tension-danger, #action.tension-danger { animation: none !important; }
 }
