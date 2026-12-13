@@ -363,17 +363,17 @@ function push(dt){
  let wall=nearestWall(nx,ny);
  const c=activeClot(),stent=activeStent();
  let blocked=wall.distance>wall.radius-6,reason='受阻！放開推進，再回撤調整方向';
- // Guidewire gliding: shallow wall grazing (< 25 deg) smoothly slides along the vessel tangent
+ // Guidewire gliding: only very gentle wall grazing (< 16 deg) slides along tangent; steeper hits block & damage
  if(blocked){
   const diffFwd=angleDifference(wall.angle,g.angle),diffRev=angleDifference(wall.angle+Math.PI,g.angle);
   const diff=Math.abs(diffFwd)<=Math.abs(diffRev)?diffFwd:diffRev;
-  if(Math.abs(diff)<.44){
-   g.angle+=clamp(diff,-dt*3.8,dt*3.8);
-   const gx=g.x+Math.cos(g.angle)*52*dt,gy=g.y+Math.sin(g.angle)*52*dt;
+  if(Math.abs(diff)<.28){
+   g.angle+=clamp(diff,-dt*2.4,dt*2.4);
+   const gx=g.x+Math.cos(g.angle)*46*dt,gy=g.y+Math.sin(g.angle)*46*dt;
    const pullIn=nearestWall(gx,gy);
-   nx=lerp(gx,pullIn.x,.26);ny=lerp(gy,pullIn.y,.26);
+   nx=lerp(gx,pullIn.x,.10);ny=lerp(gy,pullIn.y,.10);
    wall=nearestWall(nx,ny);
-   blocked=wall.distance>wall.radius-5;
+   blocked=wall.distance>wall.radius-6;
   }
  }
  if(!blocked&&c&&wall.mainS>c.s-20*c.size&&!wall.onBranch&&Math.hypot(nx-c.x,ny-c.y)<42*c.size){blocked=true;reason='血栓仍未清除，先對準亮圈抽吸';}
@@ -385,8 +385,8 @@ function push(dt){
  }
  const segment=Math.hypot(nx-g.x,ny-g.y);
  g.x=nx;g.y=ny;g.s=wall.mainS;g.wallPush=0;g.outside=Math.max(0,g.outside-dt*12);
- const tail=g.trace[g.trace.length-1];
- if(!tail||Math.hypot(g.x-tail.x,g.y-tail.y)>=4)g.trace.push({x:g.x,y:g.y,s:g.s});
+ const prev=g.trace[g.trace.length-2],tail=g.trace[g.trace.length-1];
+ if(!prev||Math.hypot(g.x-prev.x,g.y-prev.y)>=4)g.trace.push({x:g.x,y:g.y,s:g.s});
  else{tail.x=g.x;tail.y=g.y;tail.s=g.s;}
  g.traceDistance+=segment;
  const gate=Math.floor(g.s/300);
