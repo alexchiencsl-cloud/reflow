@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111c25">
+<meta name="description" content="再灌流・心脈救援。橫向雙拇指闖關，挑戰24次心脈救援，取得稱號並分享戰績。">
+<title>再灌流 REFlow V7｜血流判讀與病人救援</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/192.png">
+<link rel="stylesheet" href="./app.css">
+</head>
+<body>
+<div id="app">
+<canvas id="world" role="img" aria-label="血管闖關遊戲畫面，方向鍵調整導管，空白鍵推進或抽吸，向左鍵回撤"></canvas>
+<div id="boot" role="status">遊戲正在啟動。若長時間停在這裡，請用 Safari 或 Chrome 開啟遊戲網址。</div>
+<header id="hud">
+<div class="brand">再灌流<span>REFLOW / HEART RESCUE</span></div>
+<div id="patientHud"></div><div class="hud-stat"><small>救援倒數</small><b id="timer">01:30</b></div>
+<div class="hud-stat damaged"><small>血管損傷</small><b id="damageText">0%</b><progress id="damageMeter" value="0" max="100" aria-label="血管損傷"></progress></div>
+<div class="hud-stat"><small id="comboLabel">救援得分</small><b id="scoreText">0000</b></div>
+<div id="hudActions"><button id="patientButton" type="button">病況</button><button id="mapButton" type="button">路網</button><button id="soundButton" type="button" aria-label="音樂音效設定">聲音</button><button id="pauseButton" type="button">暫停</button><button id="menuButton" type="button">關卡</button></div>
+</header>
+<div id="mission">橫握手機，準備救援</div>
+<canvas id="minimap" width="256" height="108" role="img" aria-label="血管路線與病灶進度"></canvas>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="controls">
+<div id="steerArea"><div id="stick" role="slider" tabindex="0" aria-label="導管方向，拖動圓盤或使用上下方向鍵" aria-valuemin="-180" aria-valuemax="180" aria-valuenow="0" aria-valuetext="導管方向 0 度"><div id="knob"></div></div><div id="steerLabel">左拇指<br>360° 指向<span class="keyhint">W / S 或 ↑ / ↓</span></div></div>
+<div id="centerControls"><div id="items"><button id="shieldItem" type="button" aria-label="使用護盾，免疫損傷5秒">護盾 <b>1</b></button><button id="boostItem" type="button" aria-label="使用強化抽吸6秒">強吸 <b>1</b></button><button id="timeItem" type="button" aria-label="使用加時12秒">加時 <b>1</b></button></div><div id="phaseMeter" hidden><span id="phaseLabel"></span><progress id="phaseProgress" max="1" value="0" aria-label="目前處置進度"></progress></div><div id="hint">看著血管走向，按住推進。</div><button id="context" type="button">掃描 · 3</button></div>
+<div id="rightControls"><button id="back" type="button" aria-label="按住回撤">回撤<span class="keyhint">A / ←</span></button><button id="action" type="button" aria-label="按住推進或抽吸"><span id="actionText">推進</span><small id="actionSub">按住 / 空白鍵</small></button></div>
+</div>
+<div id="instrument">FICTIONAL RESCUE / GAME SIMULATION</div>
+</div>
+<div id="rotateGate" role="alert"><div><div class="phone-shape" aria-hidden="true"></div><h2>橫握，開始救援</h2><p>雙拇指操作需要更寬的視野。<br><span>請將手機轉為橫向</span><br>直式時，遊戲與倒數會自動暫停。</p></div></div>
+
+<dialog id="menu" open aria-labelledby="menuTitle">
+ <picture>
+  <source type="image/avif" srcset="./assets/cover-960.avif 960w, ./assets/cover-1440.avif 1440w" sizes="100vw">
+  <img id="coverArt" src="./assets/cover-1440.webp" srcset="./assets/cover-960.webp 960w, ./assets/cover-1440.webp 1440w" sizes="100vw" width="1439" height="810" fetchpriority="high" alt="發光冠狀動脈的心臟與救援導管">
+ </picture>
+ <div class="cover-shade"></div>
+ <div class="cover-copy">
+  <div class="eyebrow">REFLOW / HEART RESCUE</div>
+  <h1 id="menuTitle">再灌流<span>每一秒，都為心跳而戰。</span></h1>
+  <p>24 位病人，24 次救援。<br>穿越危機，讓血流再次奔跑。</p>
+  <div id="coverRecord"></div>
+  <div class="cover-actions"><button id="start" class="primary" type="button" autofocus>開始救援</button><button id="levelSelect" type="button">選擇關卡</button><button id="coverTutorial" type="button">玩法教學</button><button id="coverShare" type="button">我的稱號</button></div>
+  <div class="smallprint">虛構病例與遊戲化剖面・橫向雙拇指操作</div>
+ </div>
+</dialog>
+<dialog id="levelPanel" aria-labelledby="levelPanelTitle"><div class="dialog-inner"><div class="eyebrow">RESCUE MISSIONS</div><h2 id="levelPanelTitle">24 次心脈救援</h2><p id="chapterSummary">四章遞進挑戰，過關後解鎖下一關。</p><div class="levels" id="levels"></div><div class="menu-actions"><button id="levelsBack" type="button" autofocus>返回</button></div></div></dialog>
+<dialog id="pausePanel" aria-labelledby="pauseTitle"><div class="dialog-inner"><div class="eyebrow">TAKE A BREATH</div><h2 id="pauseTitle">救援已暫停</h2><p>操作、倒數與聲音都已暫停。</p><div class="menu-actions"><button id="resume" class="primary" type="button" autofocus>繼續救援</button><button id="restart" type="button">重玩本關</button></div><p class="smallprint">鍵盤 W/S 或上下鍵調方向，空白鍵推進／抽吸，A 或左鍵回撤，E 掃描，Q 護盾、R 強吸、T 加時，Esc 暫停。</p></div></dialog>
+<dialog id="settings" aria-labelledby="settingsTitle"><div class="dialog-inner"><h2 id="settingsTitle">聲音與模式設定</h2><div class="setting-row"><span>背景音樂</span><button id="musicToggle" aria-pressed="true" type="button">音樂 開</button></div><div class="setting-row"><span>操作與警報</span><button id="fxToggle" aria-pressed="true" type="button">音效 開</button></div><div class="setting-row"><label for="volume">總音量</label><input id="volume" type="range" min="0" max="100" value="45"></div><div class="setting-row"><span>寬鬆計時（時間 ×1.5，最高兩星）</span><button id="relaxedToggle" aria-pressed="false" type="button">故事模式 關</button></div><p id="audioStatus" role="status"></p><div class="menu-actions"><button id="settingsClose" class="primary" type="button" autofocus>返回救援</button></div></div></dialog>
+<dialog id="resultPanel" aria-labelledby="resultTitle"><div class="outcome-scene"><img id="outcomeImage" width="960" height="540" alt=""><div class="outcome-shade"></div><p id="outcomeCaption"></p></div><div class="dialog-inner"><div class="eyebrow" id="resultKicker"></div><p id="outcomePatient"></p><h2 id="resultTitle"></h2><blockquote id="outcomeQuote"></blockquote><canvas id="outcomeECG" width="280" height="34" role="img" aria-label="劇情心電圖"></canvas><div id="resultStars"></div><p id="resultReason"></p><div class="result-stats"><div><small>救援得分</small><b id="resultScore"></b></div><div><small>血管損傷</small><b id="resultDamage"></b></div><div><small>最大連段</small><b id="resultCombo"></b></div></div><div id="resultButtons"><button id="retry" type="button">重玩本關</button><button id="checkpoint" type="button">病灶前重試</button><button id="next" class="primary" type="button">下一關</button></div><div class="result-extra"><button id="reviveOffer" class="primary" type="button">看展示廣告接關 · 10</button><button id="resultShare" type="button">分享稱號</button><button id="resultHome" type="button">返回封面</button></div><p id="reviveNote" class="smallprint"></p><p id="checkpointNote" class="smallprint"></p></div></dialog>
+
+<dialog id="tutorialPanel" aria-labelledby="tutorialTitle"><div class="dialog-inner"><div class="eyebrow" id="tutorialProgress">玩法教學 1 / 3</div><h2 id="tutorialTitle"></h2><div id="tutorialVisual" aria-hidden="true"></div><p id="tutorialCopy"></p><div class="menu-actions"><button id="tutorialBack" type="button">上一步</button><button id="tutorialNext" class="primary" type="button" autofocus>下一步</button></div></div></dialog>
+
+<dialog id="briefPanel" aria-labelledby="briefTitle"><div class="dialog-inner">
+ <div class="eyebrow" id="briefChapter"></div><h2 id="briefTitle"></h2>
+ <div class="brief-layout">
+  <section class="brief-patient"><p id="briefPatientMeta"></p><p id="briefStory"></p><p id="briefCondition"></p><p id="briefClue"></p></section>
+  <section class="brief-route"><canvas id="routePreview" width="800" height="210" role="img" aria-label="本關分岔路網，尚未發現的病灶不會標示"></canvas><p id="briefCopy"></p><div id="briefModifiers"></div></section>
+ </div>
+ <div class="menu-actions"><button id="briefBack" type="button">返回關卡</button><button id="briefLaunch" class="primary" type="button" autofocus>開始治療</button></div>
+ <div class="case-disclaimer">虛構病例與遊戲化救援，不對應真實病人的診療結果。</div>
+</div></dialog>
+<dialog id="adPanel" aria-labelledby="adTitle"><div class="dialog-inner"><div class="eyebrow">DEMO REWARDED AD</div><h2 id="adTitle">展示廣告 · 接關流程測試</h2><div class="ad-creative"><strong>下一次，把心跳救回來。</strong><span>REFLOW / HEART RESCUE</span></div><p>這是本機展示流程，目前尚未串接廣告供應商。</p><p id="adCountdown" role="status">展示倒數 8 秒</p><div class="menu-actions"><button id="adCancel" type="button" autofocus>取消，不接關</button><button id="adClaim" class="primary" type="button" disabled>完成後可接關</button></div></div></dialog>
+<dialog id="endingPanel" aria-labelledby="endingTitle"><div class="ending-art"></div><div class="dialog-inner"><div class="eyebrow">ALL 24 MISSIONS COMPLETE</div><h2 id="endingTitle">24 次救援，24 次心跳。</h2><div class="ending-emblem" aria-hidden="true">♥</div><div id="endingRank"></div><p id="endingPatient"></p><p>你穿越每一道彎，找回每一段血流。<br>這一刻，屬於堅持到最後的你。</p><div class="menu-actions"><button id="endingShare" class="primary" type="button" autofocus>分享傳奇戰績</button><button id="endingLevels" type="button">重返關卡</button><button id="endingHome" type="button">返回封面</button></div></div></dialog>
+<dialog id="sharePanel" aria-labelledby="shareTitle"><div class="dialog-inner"><div class="share-layout"><img id="sharePreview" width="1080" height="1350" alt="個人稱號與闖關戰績分享卡"><div><div class="eyebrow">YOUR RESCUE RECORD</div><h2 id="shareTitle"></h2><p id="shareSummary"></p><div class="share-actions"><button id="nativeShare" class="primary" type="button" autofocus>分享戰績圖</button><button id="downloadShare" type="button">儲存圖片</button><button id="copyShare" type="button">複製文案</button><button id="shareClose" type="button">返回</button></div><p id="shareStatus" role="status"></p></div></div></div></dialog>
+
+<dialog id="patientPanel" aria-labelledby="patientName"><div class="dialog-inner"><div class="eyebrow">PATIENT RECORD / FICTIONAL CASE</div><h2 id="patientName"></h2><p id="patientRole"></p><p id="patientStory"></p><p id="patientCondition"></p><p id="patientClue"></p><div class="menu-actions"><button id="patientClose" class="primary" type="button" autofocus>回到治療</button></div></div></dialog>
+<dialog id="mapPanel" aria-labelledby="mapTitle"><div class="dialog-inner"><div class="eyebrow">VASCULAR NETWORK</div><h2 id="mapTitle">分岔路網</h2><canvas id="networkMap" width="800" height="500" role="img" aria-label="分岔通道、目前位置與已發現病灶"></canvas><p>白點是目前位置，綠圈是入口，暗色虛線與 ✕ 是已探查的死路。尚未找到的病灶不會顯示；請在主畫面比較血球速度，掃描可暫時放大兩側差異。</p><div class="menu-actions"><button id="mapClose" class="primary" type="button" autofocus>返回探查</button></div></div></dialog>
+
+<template id="tpl-icon-shield"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 21 6 20 14Q18 20 12 23 6 20 4 14L3 6Z"/><path d="m8 12 3 3 5-6"/></svg></template>
+<template id="tpl-icon-boost"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m14 1-9 13h6l-1 9 10-14h-7Z"/></svg></template>
+<template id="tpl-icon-time"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="9"/><path d="M12 7v6l4 2M9 1h6"/></svg></template>
+<template id="tpl-icon-scan"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l3-7 4 14 3-7h6"/><circle cx="12" cy="12" r="10"/></svg></template>
+<template id="tpl-icon-withdraw"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18V8a6 6 0 0 1 12 0v7a3 3 0 0 0 6 0V6"/><circle cx="4" cy="19" r="2"/></svg></template>
+<template id="tpl-tutorial-0"><div class="tutorial-stick"></div><span>調整方向</span><div class="tutorial-push">推進</div></template>
+<template id="tpl-tutorial-1"><div class="tutorial-push">抽吸</div><span>對準亮圈</span><div class="tutorial-clot"></div></template>
+<template id="tpl-tutorial-2"><div class="tutorial-items"><span>護盾 5 秒</span><span>強吸 6 秒</span><span>加時 12 秒</span></div></template>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>
