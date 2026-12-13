@@ -25,7 +25,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon-64.png">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/192.png">
-<link rel="stylesheet" href="./app.css?v=7.3.1">
+<link rel="stylesheet" href="./app.css?v=7.3.2">
 </head>
 <body>
 <div id="app">
@@ -61,7 +61,8 @@
   <h1 id="menuTitle">再灌流<span>每一秒，都為心跳而戰。</span></h1>
   <p>24 位病人，24 次救援。<br>穿越危機，讓血流再次奔跑。</p>
   <div id="coverRecord"></div>
-  <div class="cover-actions"><button id="start" class="primary" type="button" autofocus>開始救援</button><button id="levelSelect" type="button">選擇關卡</button><button id="coverTutorial" type="button">玩法教學</button><button id="coverShare" type="button">我的稱號</button></div>
+  <div class="cover-actions"><button id="start" class="primary" type="button" autofocus>開始救援</button><button id="levelSelect" type="button">選擇關卡</button><button id="coverTutorial" type="button">玩法教學</button><button id="coverShare" type="button">我的稱號</button><button id="fullscreenBtn" type="button" hidden>全螢幕</button></div>
+  <div id="fullscreenTip" class="fullscreen-tip">💡 <b>全螢幕遊玩</b>：iPhone 用 Safari 點「分享」→「加入主畫面」從桌面開啟，即可隱藏網址列全螢幕遊玩；Android／電腦可直接點「全螢幕」。</div>
   <div class="smallprint">虛構病例與遊戲化剖面・橫向雙拇指操作</div>
   <footer class="studio-footer">© 2026 數據視覺化工作室 All Rights Reserved.　技術支援與授權聯繫 <a href="mailto:readyfly321go@gmail.com">readyfly321go@gmail.com</a></footer>
  </div>
@@ -98,6 +99,6 @@
 <template id="tpl-tutorial-1"><div class="tutorial-push">抽吸</div><span>對準亮圈</span><div class="tutorial-clot"></div></template>
 <template id="tpl-tutorial-2"><div class="tutorial-items"><span>護盾 5 秒</span><span>強吸 6 秒</span><span>加時 12 秒</span></div></template>
 
-<script type="module" src="./app.js?v=7.3.1"></script>
+<script type="module" src="./app.js?v=7.3.2"></script>
 </body>
 </html>
